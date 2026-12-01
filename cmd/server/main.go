@@ -258,7 +258,7 @@ func databases(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	parts := strings.Split(subPath, "/")
-	if len(parts) != 2 || parts[1] != "migrations" {
+	if parts[1] != "migrations" {
 		http.NotFound(w, r)
 		return
 	}
@@ -274,7 +274,8 @@ func databases(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Forbidden: you do not have access to this database", http.StatusForbidden)
 		return
 	}
-	if level != authz.AccessEdit {
+	isApprovalDecision := len(parts) == 5 && parts[2] == "requests" && parts[4] == "decision"
+	if level != authz.AccessEdit && !isApprovalDecision {
 		http.Error(w, "Forbidden: edit access required to execute migrations", http.StatusForbidden)
 		return
 	}
@@ -282,11 +283,6 @@ func databases(w http.ResponseWriter, r *http.Request) {
 	if len(parts) >= 2 && parts[1] == "migrations" {
 		// Only View+Edit users may execute migrations (POST). View-only users can still
 		// reach this route via GET (which just redirects back to the detail page).
-		isApprovalDecision := len(parts) == 5 && parts[2] == "requests" && parts[4] == "decision"
-		if r.Method == http.MethodPost && level != authz.AccessEdit && !isApprovalDecision {
-			http.Error(w, "Forbidden: edit access required to execute migrations", http.StatusForbidden)
-			return
-		}
 		if isApprovalDecision {
 			requestID, parseErr := strconv.ParseInt(parts[3], 10, 64)
 			if parseErr != nil {
