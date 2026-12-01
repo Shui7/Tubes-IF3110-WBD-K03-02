@@ -1,5 +1,5 @@
 import { fetchConnections } from "./connections.js"
-import { apiFetch, fetchJsonArray, getCsrfToken } from "./utils.js"
+import { apiFetch, fetchJsonArray, deleteAdminItem, getCsrfToken } from "./utils.js"
 import { createErrorDiv, createSuccessDiv } from "./components.js"
 
 export async function renderGroupsTab() {
@@ -507,16 +507,4 @@ export async function fetchGroups() {
 
 export async function fetchPermissions() {
     return fetchJsonArray("/api/admin/permissions")
-}
-
-async function deleteAdminItem(url, id) {
-    const response = await apiFetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-    })
-    if (!response.ok) {
-        const message = (await response.text()).trim()
-        throw new Error(message || `Request failed (${response.status})`)
-    }
 }
