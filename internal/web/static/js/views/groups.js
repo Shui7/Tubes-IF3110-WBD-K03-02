@@ -11,8 +11,8 @@ export async function renderGroupsTab() {
     groupsTab.classList.add("tab-content")
     container.append(groupsTab)
 
-    renderGroupsTable(groupsTab)
-    renderPermissionsTable(groupsTab)
+    await renderGroupsTable(groupsTab)
+    await renderPermissionsTable(groupsTab)
 }
 
 async function renderGroupsTable(groupsTab) {
@@ -97,7 +97,7 @@ async function renderGroupsTable(groupsTab) {
             let memberoption = document.createElement("option")
             memberoption.value = member.id
             memberoption.textContent = `${member.name} (${member.username})`
-            noleader.selected = group.leaderId === member.id
+            memberoption.selected = group.leaderId === member.id
             leaderSelect.append(memberoption)
         }
 
