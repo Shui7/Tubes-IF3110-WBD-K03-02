@@ -1,5 +1,5 @@
 import { fetchConnections } from "./connections.js"
-import { apiFetch, deleteAdminItem, fetchJsonArray, getCsrfToken } from "./utils.js"
+import { apiFetch, fetchJsonArray, getCsrfToken } from "./utils.js"
 import { createErrorDiv, createSuccessDiv } from "./components.js"
 
 export async function renderGroupsTab() {
@@ -49,6 +49,10 @@ async function renderGroupsTable(groupsTab) {
     tableHeadMemberCount.textContent = "Members Count"
     tableHeadRow.append(tableHeadMemberCount)
 
+    let tableHeadLeader = document.createElement("th")
+    tableHeadLeader.textContent = "Leader"
+    tableHeadRow.append(tableHeadLeader)
+
     let tableHeadActions = document.createElement("th")
     tableHeadActions.textContent = "Actions"
     tableHeadActions.classList.add("text-right")
@@ -76,29 +80,12 @@ async function renderGroupsTable(groupsTab) {
         tableDataMemberCount.append(memberCountBadge)
         tableRow.append(tableDataMemberCount)
 
-
         let tableDataLeader = document.createElement("td")
-        let leaderForm = document.createElement("form")
-        leaderForm.required = true
-        leaderForm.method = "POST"
-        leaderForm.action = "/admin/groups/leader"
-        tableDataLeader.append(leaderForm)
-
-        let csrfInput = document.createElement("input")
-        csrfInput.type = "hidden"
-        csrfInput.name = "csrf_token"
-        csrfInput.value = getCsrfToken()
-        leaderForm.append(csrfInput)
-
-        let groupIdInput = document.createElement("input")
-        groupIdInput.type = "hidden"
-        groupIdInput.name = "group_id"
-        groupIdInput.value = group.id
-        leaderForm.append(groupIdInput)
+        tableRow.append(tableDataLeader)
 
         let leaderSelect = document.createElement("select")
         leaderSelect.name = "leader_user_id"
-        leaderForm.append(leaderSelect)
+        tableDataLeader.append(leaderSelect)
 
         let noleader = document.createElement("option")
         noleader.value = "0"
@@ -106,7 +93,7 @@ async function renderGroupsTable(groupsTab) {
         noleader.selected = group.leaderId === 0
         leaderSelect.append(noleader)
 
-        for(let member of group.members || []){
+        for (let member of group.members || []){
             let memberoption = document.createElement("option")
             memberoption.value = member.id
             memberoption.textContent = `${member.name} (${member.username})`
@@ -114,12 +101,37 @@ async function renderGroupsTable(groupsTab) {
             leaderSelect.append(memberoption)
         }
 
-        let setleader = document.createElement("button")
-        setleader.type = "submit"
-        setleader.textContent = "set leader"
-        leaderForm.append(setleader)
+        leaderSelect.addEventListener("change", async function (event) {
+            event.preventDefault()
+            errorDiv.hidden = true
+            successDiv.hidden = true
 
-        tableRow.append(tableDataLeader)
+            const groupId = group.id
+            const selectedLeaderId = parseInt(leaderSelect.value, 10)
+
+            if (selectedLeaderId === NaN) {
+                errorDiv.textContent = "Invalid leader selected."
+                errorDiv.hidden = false
+                return
+            }
+
+            const response = await apiFetch('/api/admin/groups/leader', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    group_id: groupId,
+                    user_id: selectedLeaderId
+                })
+            })
+            
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                errorDiv.textContent = errorMessage || "Failed to set leader."
+                errorDiv.hidden = false
+            }
+        })
 
         let tableDataActions = document.createElement("td")
         tableDataActions.classList.add("text-right")
@@ -495,4 +507,16 @@ export async function fetchGroups() {
 
 export async function fetchPermissions() {
     return fetchJsonArray("/api/admin/permissions")
+}
+
+async function deleteAdminItem(url, id) {
+    const response = await apiFetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+    })
+    if (!response.ok) {
+        const message = (await response.text()).trim()
+        throw new Error(message || `Request failed (${response.status})`)
+    }
 }

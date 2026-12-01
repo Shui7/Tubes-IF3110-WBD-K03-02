@@ -216,17 +216,27 @@ func HandleGetGroups(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 
 func HandleSetGroupLeader(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Redirect(w, r, "/admin#groups", http.StatusSeeOther)
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	groupID, groupErr := strconv.Atoi(r.FormValue("group_id"))
-	userID, userErr := strconv.Atoi(r.FormValue("leader_user_id"))
-	if groupErr == nil && userErr == nil {
-		if err := SetGroupLeader(db, groupID, userID); err != nil {
-			slog.ErrorContext(r.Context(), "admin.group_leader_update_failed", "group_id", groupID, "leader_user_id", userID, "error", err)
-		}
+
+	type setGroupLeaderRequest struct {
+		GroupID int `json:"group_id"`
+		UserID  int `json:"user_id"`
 	}
-	http.Redirect(w, r, "/admin#groups", http.StatusSeeOther)
+	var req setGroupLeaderRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
+		return
+	}
+
+	if err := SetGroupLeader(db, req.GroupID, req.UserID); err != nil {
+		slog.ErrorContext(r.Context(), "admin.group_leader_update_failed", "group_id", req.GroupID, "leader_user_id", req.UserID, "error", err)
+		http.Error(w, "Failed to update group leader", http.StatusInternalServerError)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(`{"status":"ok"}`))
 }
 
 func HandleGrantPermission(db *sql.DB, w http.ResponseWriter, r *http.Request) {

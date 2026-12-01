@@ -121,11 +121,11 @@ func main() {
 	http.Handle("/api/admin/groups/delete", adminOnly(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		admin.HandleDeleteGroup(platformDB, w, r)
 	})))
+	http.Handle("/api/admin/groups/leader", adminOnly(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		admin.HandleSetGroupLeader(platformDB, w, r)
+	})))
 	http.Handle("/api/admin/permissions", adminOnly(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		admin.HandleGetPermissions(platformDB, w, r)
-	})))
-	http.Handle("/admin/groups/leader", adminOnly(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		admin.HandleSetGroupLeader(platformDB, w, r)
 	})))
 	http.Handle("/api/admin/permissions/grant", adminOnly(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		admin.HandleGrantPermission(platformDB, w, r)
