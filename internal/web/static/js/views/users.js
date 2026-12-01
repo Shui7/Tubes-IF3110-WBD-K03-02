@@ -249,7 +249,7 @@ export async function renderUsersTab() {
         let groupCheckbox = document.createElement("input")
         groupCheckbox.type = "checkbox"
         groupCheckbox.name = "groups"
-        groupCheckbox.value = group.id
+        groupCheckbox.value = group.name
         groupLabel.append(groupCheckbox, document.createTextNode(group.name))
         groupsCheckboxContainer.append(groupLabel)
     }
