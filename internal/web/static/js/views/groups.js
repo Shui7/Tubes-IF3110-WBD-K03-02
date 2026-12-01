@@ -146,7 +146,7 @@ async function renderGroupsTable(groupsTab) {
             errorDiv.hidden = true
             try {
                 await deleteAdminItem("/api/admin/groups/delete", group.id)
-                await renderGroupsTab()
+                tableRow.remove()
             } catch (error) {
                 errorDiv.textContent = `Unable to delete group: ${error.message}`
                 errorDiv.hidden = false
@@ -329,7 +329,7 @@ async function renderPermissionsTable(groupsTab) {
             errorDiv.hidden = true
             try {
                 await deleteAdminItem("/api/admin/permissions/delete", permission.id)
-                await renderGroupsTab()
+                tableRow.remove()
             } catch (error) {
                 errorDiv.textContent = `Unable to delete permission: ${error.message}`
                 errorDiv.hidden = false

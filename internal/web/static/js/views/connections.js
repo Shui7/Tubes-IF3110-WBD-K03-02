@@ -118,7 +118,7 @@ export async function renderConnectionsTab() {
             errorDiv.hidden = true
             try {
                 await deleteAdminItem("/api/admin/connections/delete", connection.id)
-                await renderConnectionsTab()
+                tableRow.remove()
             } catch (error) {
                 errorDiv.textContent = `Unable to delete connection: ${error.message}`
                 errorDiv.hidden = false

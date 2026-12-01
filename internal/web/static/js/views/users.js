@@ -121,7 +121,7 @@ export async function renderUsersTab() {
             errorDiv.hidden = true
             try {
                 await deleteAdminItem("/api/admin/users/delete", user.id)
-                await renderUsersTab()
+                tableRow.remove()
             } catch (error) {
                 errorDiv.textContent = `Unable to delete user: ${error.message}`
                 errorDiv.hidden = false
